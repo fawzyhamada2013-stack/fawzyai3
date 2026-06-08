@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>البشمهندس فوزي AI</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:linear-gradient(135deg,#0f172a,#111827);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+
+.box{
+  width:420px;
+  height:650px;
+  background:#0b1220;
+  border-radius:20px;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  box-shadow:0 0 25px black;
+}
+
+.header{
+  background:#2563eb;
+  color:white;
+  padding:12px;
+  text-align:center;
+  font-weight:bold;
+}
+
+.chat{
+  flex:1;
+  padding:10px;
+  overflow:auto;
+  display:flex;
+  flex-direction:column;
+}
+
+.msg{
+  padding:10px;
+  margin:5px;
+  border-radius:10px;
+  max-width:80%;
+}
+
+.user{background:#22c55e;align-self:flex-end;}
+.bot{background:#374151;align-self:flex-start;}
+
+.input{
+  display:flex;
+  padding:8px;
+  background:#111827;
+}
+
+input{
+  flex:1;
+  padding:10px;
+  border:none;
+  border-radius:10px;
+  outline:none;
+}
+
+button{
+  margin-left:5px;
+  padding:10px;
+  border:none;
+  border-radius:10px;
+  background:#2563eb;
+  color:white;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+  <div class="header">👷‍♂️ البشمهندس فوزي AI</div>
+
+  <div class="chat" id="chat"></div>
+
+  <div class="input">
+    <input id="input" placeholder="اسأل أي سؤال..." />
+    <button onclick="send()">إرسال</button>
+  </div>
+</div>
+
+<script>
+
+const API_KEY = "PUT_YOUR_OPENAI_API_KEY_HERE"; // 🔑 حط المفتاح هنا
+
+function add(text,type){
+  let div=document.createElement("div");
+  div.className="msg "+type;
+  div.innerText=text;
+  document.getElementById("chat").appendChild(div);
+  document.getElementById("chat").scrollTop = 999999;
+}
+
+async function send(){
+  let input=document.getElementById("input");
+  let text=input.value;
+  if(!text) return;
+
+  add(text,"user");
+  input.value="";
+
+  add("جاري التفكير... 🤔","bot");
+
+  const res = await fetch("https://api.openai.com/v1/chat/completions", {
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json",
+      "Authorization":"Bearer "+API_KEY
+    },
+    body:JSON.stringify({
+      model:"gpt-4o-mini",
+      messages:[
+        {
+          role:"system",
+          content:"أنت مساعد ذكي اسمه البشمهندس فوزي. تجاوب على كل الأسئلة بدقة وببساطة وباللغة العربية."
+        },
+        {
+          role:"user",
+          content:text
+        }
+      ]
+    })
+  });
+
+  const data = await res.json();
+
+  let reply = data.choices[0].message.content;
+
+  // حذف "جاري التفكير"
+  document.querySelectorAll(".bot").forEach(e=>{
+    if(e.innerText.includes("جاري التفكير")) e.remove();
+  });
+
+  add(reply,"bot");
+}
+
+</script>
+
+</body>
+</html>
